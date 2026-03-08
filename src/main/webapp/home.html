@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.js"></script>
+    <title>洗碗机检测清洁检查系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-image: url("//background.jpg");
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        header {
+            background-color: #333;
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        main {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px;
+        }
+
+        form {
+            background-color: #f2f2f2;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            width: 400px;
+        }
+
+        input[type="file"] {
+            margin-bottom: 10px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            padding: 10px;
+        }
+
+        .result {
+            background-color: #f2f2f2;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            margin: 20px;
+            padding: 20px;
+            text-align: center;
+            width: 400px;
+        }
+
+        .result h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .result img {
+            margin-bottom: 10px;
+            max-width: 100%;
+        }
+
+        .thumbnail {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .thumbnail img {
+            max-height: 200px;
+            max-width: 200px;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>洗碗机检测清洁检查系统</h1>
+</header>
+<main>
+    <form id="uploadForm" method="post" enctype="multipart/form-data">
+        <input type="file" id="cleanBowlImage" name="cleanBowlImage" accept="image/*" required>
+        <input type="file" id="dirtyBowlImage" name="dirtyBowlImage" accept="image/*" required>
+        <button type="submit">提交</button>
+    </form>
+</main>
+
+<div class="result" style="display: none;">
+    <h2 id="resultMessage"></h2>
+    <img id="cleanBowlResult" src="" alt="">
+    <img id="dirtyBowlResult" src="" alt="">
+</div>
+
+<div class="thumbnail" style="display: none;">
+    <canvas id="cleanBowlThumbnailCanvas" width="200" height="200"></canvas>
+    <canvas id="dirtyBowlThumbnailCanvas" width="200" height="200"></canvas>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#cleanBowlImage').change(function (event) {
+            createThumbnail(event.target.files[0], '#cleanBowlThumbnailCanvas');
+            $('.thumbnail').show();
+        });
+
+        $('#dirtyBowlImage').change(function (event) {
+            createThumbnail(event.target.files[0], '#dirtyBowlThumbnailCanvas');
+            $('.thumbnail').show();
+        });
+
+        $('#uploadForm').submit(function (event) {
+            event.preventDefault();
+            $('.result').hide();
+
+            var formData = new FormData(this);
+
+            $.ajax({
+                url: 'HelloWorld',
+                type: 'GET',
+                success: function (data) {
+                    alert('上传成功');
+                    $('#resultMessage').text(data.message);
+                    $('#cleanBowlResult').attr('src', 'data:image/jpeg;base64,' + data.cleanBowlImage);
+                    $('#dirtyBowlResult').attr('src', 'data:image/jpeg;base64,' + data.dirtyBowlImage);
+                    $('.result').show();
+                },
+                error: function () {
+                    alert('很遗憾,您的碗并没有洗干净');
+                }
+            });
+        });
+
+        // 创建缩略图函数
+        function createThumbnail(file, canvasId) {
+            if (file) {
+                var reader = new FileReader();
+
+                reader.onload = function (e) {
+                    var img = new Image();
+                    img.onload = function () {
+                        var canvas = $(canvasId)[0];
+                        var ctx = canvas.getContext('2d');
+
+                        var width = img.width;
+                        var height = img.height;
+                        var maxSize = 200;
+
+                        if (width > height) {
+                            if (width > maxSize) {
+                                height *= maxSize / width;
+                                width = maxSize;
+                            }
+                        } else {
+                            if (height > maxSize) {
+                                width *= maxSize / height;
+                                height = maxSize;
+                            }
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+
+                        ctx.drawImage(img, 0, 0, width, height);
+                    };
+
+                    img.src = e.target.result;
+                };
+
+                reader.readAsDataURL(file);
+            }
+        }
+    });
+</script>
+</body>
+</html>
